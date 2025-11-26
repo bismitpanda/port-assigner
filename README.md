@@ -9,7 +9,7 @@ A professional CLI tool for managing port assignments across multiple projects. 
 - **Port Conflict Detection**: Automatically check if ports are already in use before assigning
 - **Sequential Assignment**: Optionally assign the next available port in a range
 - **Force Overwrite**: Overwrite existing port assignments when needed
-- **Environment File Injection**: Automatically inject port assign$$ments into `.env` files
+- **Environment File Injection**: Automatically inject port assignments into `.env` files
 - **JSON Storage**: All configurations stored in a simple JSON format
 
 ## Installation
@@ -97,14 +97,14 @@ pa insert --mode update
 ### Remove Port Assignments
 
 ```bash
-# Remove specific services
-pa remove --services next db
+# Remove specific service
+pa remove --service next
 
-# Remove all services for a project (no --services flag)
+# Remove all services for a project (no --service flag)
 pa remove
 
 # Alias: rm
-pa rm --services redis
+pa rm --service redis
 ```
 
 ## Port Range Presets
@@ -117,8 +117,8 @@ You can define port range presets for different services. If no preset is specif
 # Add a preset
 pa preset add --name nextjs --start 30000 --end 30500
 
-# Add a preset with force (overwrite existing)
-pa preset add --name nextjs --start 30000 --end 30500 --force
+# Add a preset with overwrite (overwrite existing)
+pa preset add --name nextjs --start 30000 --end 30500 --overwrite
 
 # Remove a preset
 pa preset remove --name nextjs
@@ -171,9 +171,9 @@ pa --config /custom/path/config.json assign /path/to/project next
 ### Global Flags
 
 - `--config <path>`: Specify custom config file location
-- `--force`: Overwrite existing port assignments
-- `--sequential`: Assign next available port in range sequentially
-- `--check-ports`: Check if ports are in use before assigning (default: true)
+- `--force`: Overwrite existing port assignments (boolean flag, no value needed)
+- `--sequential`: Assign next available port in range sequentially (boolean flag, no value needed)
+- `--check-ports`: Check if ports are in use before assigning (boolean flag, no value needed)
 
 ### Commands
 
@@ -214,14 +214,14 @@ pa show --service next
 pa show --project-path ./my-app
 ```
 
-#### `remove [--services <services...>] [--project-path <path>]`
+#### `remove [--service <service>] [--project-path <path>]`
 
-Remove port assignments. If no services are specified, removes all assignments for the project.
+Remove port assignments. If no service is specified, removes all assignments for the project.
 
 **Examples:**
 ```bash
-pa remove --services next
-pa remove --services next db
+pa remove --service next
+pa remove --service db
 pa remove
 ```
 
@@ -248,7 +248,7 @@ Manage port range presets.
   - `--name <name>`: Preset name
   - `--start <start>`: Start port (inclusive)
   - `--end <end>`: End port (exclusive)
-  - `--force`: Overwrite existing preset
+  - `--overwrite`: Overwrite existing preset
 - `remove` (alias: `rm`): Remove a preset
   - `--name <name>`: Preset name to remove
 - `list` (alias: `ls`): List all presets
@@ -256,7 +256,7 @@ Manage port range presets.
 **Examples:**
 ```bash
 pa preset add --name nextjs --start 30000 --end 30500
-pa preset add --name db --start 50000 --end 51000 --force
+pa preset add --name db --start 50000 --end 51000 --overwrite
 pa preset remove --name nextjs
 pa preset list
 ```

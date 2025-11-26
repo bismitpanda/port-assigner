@@ -526,4 +526,23 @@ mod tests {
             _ => panic!("Expected Assign command"),
         }
     }
+
+    #[test]
+    fn test_get_default_config_path() {
+        let path = get_default_config_path();
+        assert!(path.to_string_lossy().contains(".pa"));
+        assert!(path.to_string_lossy().contains("config.json"));
+
+        if let Some(home) = dirs::home_dir() {
+            assert!(path.starts_with(&home));
+        }
+    }
+
+    #[test]
+    fn test_get_default_project_path() {
+        let path = get_default_project_path();
+
+        let current_dir = std::env::current_dir().unwrap();
+        assert_eq!(path, current_dir);
+    }
 }

@@ -4,17 +4,13 @@ use std::collections::HashMap;
 use std::net::{TcpListener, TcpStream};
 use std::time::Duration;
 
-pub fn check_port_available(port: u16) -> bool {
-    TcpListener::bind(format!("127.0.0.1:{port}")).is_ok()
-}
-
 pub fn check_port_in_use(port: u16) -> bool {
     match TcpStream::connect_timeout(
         &format!("127.0.0.1:{port}").parse().unwrap(),
         Duration::from_millis(100),
     ) {
         Ok(_) => true,
-        Err(_) => !check_port_available(port),
+        Err(_) => TcpListener::bind(format!("127.0.0.1:{port}")).is_err(),
     }
 }
 
@@ -42,7 +38,7 @@ pub fn assign_port(
     config: &mut Config,
     project_path: &str,
     service: &str,
-    preset: &Option<String>,
+    preset: Option<&str>,
     force: bool,
     sequential: bool,
     check_ports: bool,
@@ -64,7 +60,7 @@ pub fn assign_port(
 
     let range = preset.as_ref().map_or_else(
         || 30000..35000,
-        |preset| config.presets.get(preset).cloned().unwrap_or(30000..35000),
+        |&preset| config.presets.get(preset).cloned().unwrap_or(30000..35000),
     );
 
     let port = if sequential {
@@ -96,7 +92,7 @@ mod tests {
             &mut config,
             "/test/project",
             "next",
-            &None,
+            None,
             false,
             false,
             false,
@@ -119,7 +115,7 @@ mod tests {
             &mut config,
             "/test/project",
             "next",
-            &Some("nextjs".to_string()),
+            Some("nextjs"),
             false,
             false,
             false,
@@ -143,7 +139,7 @@ mod tests {
             &mut config,
             "/test/project",
             "next",
-            &None,
+            None,
             false,
             false,
             false,
@@ -155,7 +151,7 @@ mod tests {
             &mut config,
             "/test/project",
             "next",
-            &None,
+            None,
             true,
             false,
             false,
@@ -174,7 +170,7 @@ mod tests {
             &mut config,
             "/test/project1",
             "service1",
-            &Some("test".to_string()),
+            Some("test"),
             false,
             false,
             false,
@@ -186,7 +182,7 @@ mod tests {
             &mut config,
             "/test/project2",
             "service2",
-            &Some("test".to_string()),
+            Some("test"),
             false,
             true,
             false,
@@ -218,7 +214,7 @@ mod tests {
             &mut config,
             "/test/project",
             "next",
-            &None,
+            None,
             false,
             false,
             false,
@@ -229,7 +225,7 @@ mod tests {
             &mut config,
             "/test/project",
             "db",
-            &None,
+            None,
             false,
             false,
             false,
@@ -240,5 +236,17 @@ mod tests {
         assert_eq!(project.len(), 2);
         assert!(project.contains_key("next"));
         assert!(project.contains_key("db"));
+    }
+
+    #[test]
+    fn test_find_next_available_port_with_check() {
+        let range = 30000..30005;
+        let used_ports = vec![30000, 30002];
+
+        let port = find_next_available_port(&range, &used_ports, false).unwrap();
+        assert_eq!(port, 30001);
+
+        // FIXME: Probabilistic test
+        let _ = find_next_available_port(&range, &used_ports, true);
     }
 }

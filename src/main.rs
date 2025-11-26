@@ -19,7 +19,7 @@ fn main() -> Result<()> {
 
     match &cli.command {
         Commands::Assign { service, preset } => {
-            handle_assign(&cli, service, preset)?;
+            handle_assign(&cli, service, preset.as_deref())?;
         }
         Commands::List => {
             handle_list(&cli)?;
@@ -55,7 +55,7 @@ fn get_project_path_str(cli: &Cli) -> Result<String> {
         .to_string())
 }
 
-fn handle_assign(cli: &Cli, service: &str, preset: &Option<String>) -> Result<()> {
+fn handle_assign(cli: &Cli, service: &str, preset: Option<&str>) -> Result<()> {
     let project_path_str = get_project_path_str(cli)?;
 
     let mut config = load_config(&cli.config)?;
@@ -104,13 +104,11 @@ fn handle_remove(cli: &Cli, service: Option<&str>) -> Result<()> {
         if service.is_none() {
             project_ports.clear();
             println!("Removed all port assignments for: {project_path_str}");
-        } else {
-            if let Some(service) = service {
-                if project_ports.remove(service).is_some() {
-                    println!("Removed port assignment for {service}: {project_path_str}");
-                } else {
-                    println!("No port assignment found for {service}: {project_path_str}");
-                }
+        } else if let Some(service) = service {
+            if project_ports.remove(service).is_some() {
+                println!("Removed port assignment for {service}: {project_path_str}");
+            } else {
+                println!("No port assignment found for {service}: {project_path_str}");
             }
         }
 

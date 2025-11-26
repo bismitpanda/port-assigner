@@ -60,7 +60,7 @@ pub fn inject_to_env(
     mode: EnvMode,
 ) -> Result<()> {
     let mut env_vars = if mode == EnvMode::Append || mode == EnvMode::Update {
-        parse_env_file(&env_file)?
+        parse_env_file(env_file)?
     } else {
         HashMap::new()
     };
@@ -82,7 +82,7 @@ pub fn inject_to_env(
         writeln!(&mut content, "{key}={value}")?;
     }
 
-    fs::write(&env_file, content)
+    fs::write(env_file, content)
         .with_context(|| format!("Failed to write .env file: {}", env_file.display()))?;
 
     Ok(())
